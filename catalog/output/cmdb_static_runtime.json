@@ -1,0 +1,136 @@
+{
+  "schema": {
+    "name": "CMDB Static Runtime Schema",
+    "version": "1.0.0",
+    "description": "Standardized schema for static code structure and runtime data",
+    "dataSources": ["sc (search class)", "sm (search method)", "watch (runtime data)"],
+    "primaryKeys": ["className", "methodName", "serviceName", "pid", "timestamp"]
+  },
+  "metadata": {
+    "exportTimestamp": 1715980761000,
+    "exportTime": "2026-05-17 10:19:21",
+    "jvmTarget": {
+      "pid": "22464",
+      "serviceName": "test1-service",
+      "mainClass": "com.test.service.test1.Test1Application"
+    }
+  },
+  "joinKeys": {
+    "description": "Keys for joining with operational/memory CMDB",
+    "keys": {
+      "className": "Full qualified class name - joins with operational data",
+      "methodName": "Method name - joins with performance metrics",
+      "serviceName": "Service name - joins multi-service data",
+      "pid": "JVM process ID - joins instance-level data",
+      "timestamp": "Unix timestamp - enables time-series analysis",
+      "threadName": "Thread name - joins thread operational data (optional)"
+    }
+  },
+  "staticData": {
+    "description": "Static code structure from sc, sm commands",
+    "classes": [
+      {
+        "className": "com.test.service.test1.controller.Test1Controller",
+        "packagePath": "com.test.service.test1.controller",
+        "type": "Controller",
+        "source": "sc command",
+        "discoveryTimestamp": 1715900120000
+      },
+      {
+        "className": "com.test.service.shared.UserIdService",
+        "packagePath": "com.test.service.shared",
+        "type": "Service",
+        "source": "sc command",
+        "discoveryTimestamp": 1715900120000
+      }
+    ],
+    "methods": [
+      {
+        "className": "com.test.service.test1.controller.Test1Controller",
+        "methodName": "test1",
+        "returnType": "String",
+        "parameters": [
+          {"index": 0, "type": "String", "name": "userId"}
+        ],
+        "modifiers": ["public"],
+        "source": "sm command",
+        "httpEndpoint": {
+          "path": "/test1",
+          "method": "GET",
+          "parameters": [{"name": "userId", "type": "String", "required": true}]
+        }
+      }
+    ]
+  },
+  "runtimeData": {
+    "description": "Runtime execution data from watch command",
+    "watchSnapshots": [
+      {
+        "className": "com.test.service.test1.controller.Test1Controller",
+        "methodName": "test1",
+        "timestamp": 1715897434000,
+        "threadName": "http-nio-8081-exec-10",
+        "parameters": [
+          {
+            "name": "param0",
+            "index": 0,
+            "type": "Object",
+            "value": "@Object",
+            "description": "HttpServletRequest"
+          },
+          {
+            "name": "param1",
+            "index": 1,
+            "type": "Object",
+            "value": "@String",
+            "description": "@RequestParam annotation"
+          },
+          {
+            "name": "param2",
+            "index": 2,
+            "type": "Object",
+            "value": "0006",
+            "description": "Actual user input value"
+          }
+        ],
+        "parameterCount": 3,
+        "source": "watch command"
+      }
+    ]
+  },
+  "enrichment": {
+    "staticData": {
+      "source": "sc, sm commands",
+      "provides": ["class definitions", "method signatures", "parameter types"],
+      "characteristics": ["stable", "code-time", "structural"]
+    },
+    "runtimeData": {
+      "source": "watch command",
+      "provides": ["actual parameter values", "return values", "user inputs"],
+      "characteristics": ["dynamic", "runtime", "data-driven"]
+    }
+  },
+  "relationships": [
+    {
+      "from": "staticData.classes",
+      "to": "staticData.methods",
+      "on": "className",
+      "type": "one-to-many",
+      "description": "Each class can have multiple methods"
+    },
+    {
+      "from": "staticData.classes",
+      "to": "runtimeData.watchSnapshots",
+      "on": "className",
+      "type": "one-to-many",
+      "description": "Each class can have multiple runtime watch snapshots"
+    },
+    {
+      "from": "staticData.methods",
+      "to": "runtimeData.watchSnapshots",
+      "on": "className + methodName",
+      "type": "one-to-many",
+      "description": "Method signature matches runtime snapshots"
+    }
+  ]
+}

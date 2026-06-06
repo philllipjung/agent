@@ -1,0 +1,289 @@
+{
+  "schema": {
+    "name": "CMDB Operational Memory Schema",
+    "version": "1.0.0",
+    "description": "Standardized schema for operational metrics and memory analysis",
+    "dataSources": ["thread (thread analysis)", "monitor (performance)", "threadlocal (vmtool)"],
+    "primaryKeys": ["serviceName", "pid", "timestamp", "threadName", "threadLocalId"]
+  },
+  "metadata": {
+    "exportTimestamp": 1715981200000,
+    "exportTime": "2026-05-17 10:20:00",
+    "jvmTarget": {
+      "pid": "22464",
+      "serviceName": "test1-service",
+      "mainClass": "com.test.service.test1.Test1Application"
+    }
+  },
+  "joinKeys": {
+    "description": "Keys for joining with static/runtime CMDB",
+    "keys": {
+      "className": "Full qualified class name - joins with static CMDB methods",
+      "methodName": "Method name - joins with static CMDB method signatures",
+      "serviceName": "Service name - joins multi-service static data",
+      "pid": "JVM process ID - joins instance-level static data",
+      "timestamp": "Unix timestamp - correlates with runtime snapshots",
+      "threadName": "Thread name - joins with runtime watch data"
+    }
+  },
+  "threadAnalysis": {
+    "description": "Real-time thread analysis from thread command",
+    "totalThreads": 71,
+    "threadStates": {
+      "RUNNABLE": 48,
+      "WAITING": 14,
+      "TIMED_WAITING": 9,
+      "BLOCKED": 0,
+      "NEW": 0,
+      "TERMINATED": 0
+    },
+    "applicationThreadPool": {
+      "name": "http-nio-8081-exec",
+      "active": 10,
+      "coreSize": 10,
+      "maxSize": 200,
+      "threadIds": [54, 55, 56, 57, 58, 59, 60, 61, 62, 63],
+      "states": {
+        "RUNNABLE": 0,
+        "WAITING": 9,
+        "TIMED_WAITING": 1
+      },
+      "description": "Tomcat HTTP worker threads for port 8081"
+    },
+    "threadCategories": {
+      "applicationThreads": {
+        "active": 13,
+        "description": "Application worker threads"
+      },
+      "arthasThreads": {
+        "active": 28,
+        "description": "Arthas diagnostic threads"
+      },
+      "systemThreads": {
+        "active": 5,
+        "description": "JVM system threads"
+      },
+      "monitoringThreads": {
+        "active": 2,
+        "description": "Monitoring and keep-alive threads"
+      }
+    },
+    "source": "thread command"
+  },
+  "performanceMetrics": {
+    "description": "Method execution performance from monitor command",
+    "methodPerformance": [
+      {
+        "className": "com.test.service.test1.controller.Test1Controller",
+        "methodName": "test1",
+        "executionTime": {
+          "totalMs": 260.5,
+          "totalNanos": 260500,
+          "selfMs": 187.3,
+          "selfNanos": 187300
+        },
+        "callTree": {
+          "root": {
+            "className": "com.test.service.test1.controller.Test1Controller",
+            "methodName": "test1",
+            "cost": 260500,
+            "costMs": 260.5,
+            "times": 1,
+            "children": [
+              {
+                "className": "com.test.service.shared.UserIdService",
+                "methodName": "generateUserId",
+                "cost": 65800,
+                "costMs": 65.8,
+                "times": 1,
+                "lineNumber": 21,
+                "percentage": 25.3
+              },
+              {
+                "className": "com.test.service.shared.UserIdService",
+                "methodName": "setUserId",
+                "cost": 7400,
+                "costMs": 7.4,
+                "times": 1,
+                "lineNumber": 23,
+                "percentage": 2.8
+              }
+            ]
+          }
+        },
+        "threadInfo": {
+          "threadId": 63,
+          "threadName": "http-nio-8081-exec-10",
+          "daemon": true,
+          "priority": 5,
+          "timestamp": "2026-05-17 10:19:21.201576100"
+        },
+        "source": "monitor/trace command"
+      }
+    ],
+    "aggregatedMetrics": {
+      "averageExecutionTime": 260.5,
+      "slowestMethod": {
+        "className": "com.test.service.shared.UserIdService",
+        "methodName": "generateUserId",
+        "time": 65.8,
+        "percentage": 25.3
+      },
+      "frameworkOverhead": {
+        "time": 187.3,
+        "percentage": 71.9
+      }
+    }
+  },
+  "threadLocalAnalysis": {
+    "description": "ThreadLocal memory analysis from vmtool command",
+    "collectionTimestamp": 1715981200000,
+    "totalThreadLocalInstances": 20,
+    "memoryImpact": {
+      "estimatedThreadLocalCount": 20,
+      "memoryPerThreadLocal": "32-128 bytes",
+      "totalEstimatedMemory": "640-2560 bytes",
+      "impact": "LOW"
+    },
+    "instances": [
+      {
+        "instanceId": "TL-001",
+        "className": "java.lang.ThreadLocal",
+        "objectId": "java.lang.ThreadLocal@6c8fd33",
+        "category": "STANDARD",
+        "framework": "JDK",
+        "potentialRisk": "LOW",
+        "description": "Standard ThreadLocal for application use"
+      },
+      {
+        "instanceId": "TL-006",
+        "className": "io.opentelemetry.javaagent.slf4j.helpers.BasicMDCAdapter$1",
+        "objectId": "io.opentelemetry.javaagent.slf4j.helpers.BasicMDCAdapter$1@5044e8a9",
+        "category": "MONITORING",
+        "framework": "OpenTelemetry",
+        "potentialRisk": "MEDIUM",
+        "description": "OpenTelemetry MDC for trace context storage",
+        "traceContext": {
+          "stored": true,
+          "keys": ["trace_id", "span_id", "trace_flags", "span_name", "span_kind", "sampled", "baggage"],
+          "description": "OpenTelemetry trace context stored in ThreadLocal MDC"
+        }
+      },
+      {
+        "instanceId": "TL-007",
+        "className": "io.opentelemetry.javaagent.bootstrap.CallDepthThreadLocalMap$ThreadLocalDepth",
+        "objectId": "io.opentelemetry.javaagent.bootstrap.CallDepthThreadLocalMap$ThreadLocalDepth@2a52fe47",
+        "category": "MONITORING",
+        "framework": "OpenTelemetry",
+        "potentialRisk": "LOW",
+        "description": "Call depth tracking for recursive instrumentation detection"
+      },
+      {
+        "instanceId": "TL-008",
+        "className": "io.opentelemetry.javaagent.shaded.instrumentation.api.internal.cache.weaklockfree.WeakConcurrentMap$1",
+        "objectId": "io.opentelemetry.javaagent.shaded.instrumentation.api.internal.cache.weaklockfree.WeakConcurrentMap$1@1a8f890d",
+        "category": "MONITORING",
+        "framework": "OpenTelemetry",
+        "potentialRisk": "MEDIUM",
+        "description": "Instrumentation cache using ThreadLocal"
+      },
+      {
+        "instanceId": "TL-010",
+        "className": "sun.nio.fs.NativeBuffers$1",
+        "objectId": "sun.nio.fs.NativeBuffers$1@4f3f5b24",
+        "category": "SYSTEM",
+        "framework": "JDK",
+        "potentialRisk": "MEDIUM",
+        "description": "NIO file system native buffer tracking",
+        "memoryImpact": "Can retain direct memory buffers"
+      }
+    ],
+    "riskAssessment": {
+      "criticalRisk": 0,
+      "mediumRisk": 3,
+      "lowRisk": 17,
+      "recommendations": [
+        "Ensure ThreadLocal variables are properly cleaned up",
+        "Monitor for ThreadLocal memory leaks in long-lived threads",
+        "Implement ThreadLocal.remove() in finally blocks"
+      ]
+    },
+    "frameworkIntegration": {
+      "springFramework": {
+        "detected": false,
+        "description": "No Spring Framework ThreadLocal instances detected"
+      },
+      "openTelemetry": {
+        "detected": true,
+        "instanceCount": 3,
+        "classNames": [
+          "io.opentelemetry.javaagent.slf4j.helpers.BasicMDCAdapter$1",
+          "io.opentelemetry.javaagent.bootstrap.CallDepthThreadLocalMap$ThreadLocalDepth",
+          "io.opentelemetry.javaagent.shaded.instrumentation.api.internal.cache.weaklockfree.WeakConcurrentMap$1"
+        ],
+        "description": "OpenTelemetry agent active with trace context storage"
+      }
+    },
+    "source": "vmtool --action getInstances --className java.lang.ThreadLocal"
+  },
+  "resourceUtilization": {
+    "threadPool": {
+      "name": "http-nio-8081-exec",
+      "coreSize": 10,
+      "maxSize": 200,
+      "currentThreads": 10,
+      "activeThreads": 1,
+      "idleThreads": 9,
+      "utilization": 10.0
+    },
+    "healthIndicators": {
+      "threadContention": false,
+      "deadlock": false,
+      "highCpuUsage": false,
+      "memoryLeak": false,
+      "slowResponse": false
+    }
+  },
+  "enrichment": {
+    "operationalData": {
+      "source": "thread, monitor commands",
+      "provides": ["execution times", "thread states", "resource usage"],
+      "characteristics": ["real-time", "operational", "performance-focused"]
+    },
+    "memoryData": {
+      "source": "vmtool command",
+      "provides": ["ThreadLocal instances", "memory impact", "risk assessment"],
+      "characteristics": ["memory-focused", "leak-detection", "framework-integration"]
+    }
+  },
+  "relationships": [
+    {
+      "from": "performanceMetrics.methodPerformance",
+      "to": "cmdb_static_runtime.staticData.methods",
+      "on": "className + methodName",
+      "type": "many-to-one",
+      "description": "Performance metrics join with method signatures"
+    },
+    {
+      "from": "threadAnalysis.applicationThreadPool",
+      "to": "cmdb_static_runtime.runtimeData.watchSnapshots",
+      "on": "threadName",
+      "type": "many-to-one",
+      "description": "Thread states join with runtime snapshots"
+    },
+    {
+      "from": "threadLocalAnalysis.instances",
+      "to": "threadAnalysis.applicationThreadPool",
+      "on": "jvmPid + serviceName",
+      "type": "one-to-one",
+      "description": "ThreadLocal analysis relates to thread pool state"
+    },
+    {
+      "from": "threadLocalAnalysis.frameworkIntegration.openTelemetry",
+      "to": "cmdb_static_runtime.staticData.classes",
+      "on": "framework detection",
+      "type": "enrichment",
+      "description": "Framework detection enriches class metadata"
+    }
+  ]
+}

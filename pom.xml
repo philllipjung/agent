@@ -16,6 +16,7 @@
         <module>bytebuddy-agent</module>
         <module>arthas-manager</module>
         <module>agent-server</module>
+        <module>catalog</module>
         <module>test-services</module>
         <!-- Spark Integration -->
         <module>spark-integration/spark-job-instrumentation</module>

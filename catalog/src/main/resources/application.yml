@@ -1,0 +1,47 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: catalog-service
+
+# Catalog Discovery Configuration
+catalog:
+  discovery:
+    # Enable/disable auto-discovery on startup
+    auto-discover: false
+    # Patterns to discover on startup
+    startup-patterns:
+      - com.test.service.*
+      - com.javaagent.*
+    # Output directory for exported catalogs
+    output-dir: ./catalog/output
+    # Enable watch data collection
+    enable-watch: true
+    # Default watch limit
+    default-watch-limit: 1
+
+# Logging configuration
+logging:
+  level:
+    com.catalog: DEBUG
+    com.javaagent.arthas: INFO
+  pattern:
+    console: '[Catalog] %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n'
+
+# Arthas Configuration (reused from agent-commons)
+arthas:
+  tunnel:
+    server:
+      host: 127.0.0.1
+      port: 8563
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

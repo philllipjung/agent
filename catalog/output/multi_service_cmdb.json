@@ -1,0 +1,379 @@
+{
+  "catalogName": "Multi-Service CMDB Discovery",
+  "exportTimestamp": 1715900120000,
+  "exportTime": "2026-05-17 10:02:00",
+  "discoveryCommands": ["sc", "sm", "watch"],
+  "summary": {
+    "serviceCount": 2,
+    "totalClasses": 6,
+    "totalMethods": 12,
+    "totalPackages": 5
+  },
+  "services": [
+    {
+      "serviceName": "test1-service",
+      "pid": "22464",
+      "mainClass": "com.test.service.test1.Test1Application",
+      "port": 8081,
+      "discoveryTimestamp": 1715900120000,
+      "classCount": 4,
+      "methodCount": 6,
+      "packages": [
+        {
+          "packageName": "com.test.service.shared",
+          "classCount": 1,
+          "classes": ["UserIdService"]
+        },
+        {
+          "packageName": "com.test.service.test1",
+          "classCount": 2,
+          "classes": ["Test1Application", "Test1Application$$SpringCGLIB$$0"]
+        },
+        {
+          "packageName": "com.test.service.test1.controller",
+          "classCount": 1,
+          "classes": ["Test1Controller"]
+        }
+      ],
+      "classes": [
+        {
+          "className": "com.test.service.shared.UserIdService",
+          "packagePath": "com.test.service.shared",
+          "type": "Service",
+          "discoveryMethod": "sc"
+        },
+        {
+          "className": "com.test.service.test1.Test1Application",
+          "packagePath": "com.test.service.test1",
+          "type": "Application",
+          "discoveryMethod": "sc"
+        },
+        {
+          "className": "com.test.service.test1.controller.Test1Controller",
+          "packagePath": "com.test.service.test1.controller",
+          "type": "Controller",
+          "discoveryMethod": "sc",
+          "methods": [
+            {
+              "methodName": "test1",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "String",
+              "parameters": [
+                {"index": 0, "type": "String", "name": "userId"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/test1",
+                "method": "GET",
+                "parameters": [
+                  {"name": "userId", "type": "String", "required": true}
+                ]
+              },
+              "watchData": {
+                "capturedAt": "2026-05-17 09:50:34",
+                "parameters": [
+                  {
+                    "name": "param0",
+                    "index": 0,
+                    "type": "Object",
+                    "value": "@Object",
+                    "description": "HttpServletRequest"
+                  },
+                  {
+                    "name": "param1",
+                    "index": 1,
+                    "type": "Object",
+                    "value": "@String",
+                    "description": "@RequestParam annotation"
+                  },
+                  {
+                    "name": "param2",
+                    "index": 2,
+                    "type": "Object",
+                    "value": "0006",
+                    "description": "Actual user input value"
+                  }
+                ],
+                "parameterCount": 3
+              }
+            },
+            {
+              "methodName": "setUserIdEndpoint",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "String",
+              "parameters": [
+                {"index": 0, "type": "String", "name": "userId"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/setUserId",
+                "method": "POST",
+                "parameters": [
+                  {"name": "userId", "type": "String", "required": true}
+                ]
+              }
+            },
+            {
+              "methodName": "generateUserId",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "String",
+              "parameters": [],
+              "isPublic": true,
+              "discoveryMethod": "sm"
+            },
+            {
+              "methodName": "newMethod",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "String",
+              "parameters": [
+                {"index": 0, "type": "String", "name": "param"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm"
+            },
+            {
+              "methodName": "testPojo",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "String",
+              "parameters": [
+                {"index": 0, "type": "String", "name": "userId"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm"
+            },
+            {
+              "methodName": "<init>",
+              "className": "com.test.service.test1.controller.Test1Controller",
+              "returnType": "void",
+              "parameters": [
+                {"index": 0, "type": "UserIdService", "name": "userIdService"}
+              ],
+              "isConstructor": true,
+              "discoveryMethod": "sm"
+            }
+          ]
+        }
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "GET",
+          "path": "/test1",
+          "controller": "Test1Controller",
+          "method": "test1",
+          "parameters": [
+            {"name": "userId", "type": "String", "required": true}
+          ]
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/setUserId",
+          "controller": "Test1Controller",
+          "method": "setUserIdEndpoint",
+          "parameters": [
+            {"name": "userId", "type": "String", "required": true}
+          ]
+        }
+      ]
+    },
+    {
+      "serviceName": "agent-server",
+      "pid": "21880",
+      "mainClass": "com.javaagent.server.AgentServerApplication",
+      "port": 8080,
+      "discoveryTimestamp": 1715900120000,
+      "classCount": 2,
+      "methodCount": 6,
+      "packages": [
+        {
+          "packageName": "com.javaagent.server",
+          "classCount": 1,
+          "classes": ["AgentServerApplication"]
+        },
+        {
+          "packageName": "com.javaagent.server.controller",
+          "classCount": 1,
+          "classes": ["ArthasController"]
+        }
+      ],
+      "classes": [
+        {
+          "className": "com.javaagent.server.AgentServerApplication",
+          "packagePath": "com.javaagent.server",
+          "type": "Application",
+          "discoveryMethod": "sc"
+        },
+        {
+          "className": "com.javaagent.server.controller.ArthasController",
+          "packagePath": "com.javaagent.server.controller",
+          "type": "Controller",
+          "discoveryMethod": "sc",
+          "methods": [
+            {
+              "methodName": "attach",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "AttachRequest", "name": "request"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/attach",
+                "method": "POST",
+                "parameters": [
+                  {"name": "className", "type": "String", "required": false},
+                  {"name": "pid", "type": "String", "required": false}
+                ]
+              }
+            },
+            {
+              "methodName": "trace",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "MethodRequest", "name": "request"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/trace",
+                "method": "POST",
+                "parameters": [
+                  {"name": "className", "type": "String", "required": true},
+                  {"name": "methodName", "type": "String", "required": true}
+                ]
+              }
+            },
+            {
+              "methodName": "stack",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "MethodRequest", "name": "request"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/stack",
+                "method": "POST",
+                "parameters": [
+                  {"name": "className", "type": "String", "required": true},
+                  {"name": "methodName", "type": "String", "required": true}
+                ]
+              }
+            },
+            {
+              "methodName": "watch",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "WatchRequest", "name": "request"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/watch",
+                "method": "POST",
+                "parameters": [
+                  {"name": "className", "type": "String", "required": true},
+                  {"name": "methodName", "type": "String", "required": true},
+                  {"name": "limit", "type": "int", "required": false}
+                ]
+              }
+            },
+            {
+              "methodName": "startWatch",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "WatchRequest", "name": "request"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/startWatch",
+                "method": "POST",
+                "parameters": [
+                  {"name": "className", "type": "String", "required": true},
+                  {"name": "methodName", "type": "String", "required": true},
+                  {"name": "limit", "type": "int", "required": false}
+                ]
+              }
+            },
+            {
+              "methodName": "getWatchResult",
+              "className": "com.javaagent.server.controller.ArthasController",
+              "returnType": "Map",
+              "parameters": [
+                {"index": 0, "type": "String", "name": "jobId"}
+              ],
+              "isPublic": true,
+              "discoveryMethod": "sm",
+              "httpEndpoint": {
+                "path": "/api/arthas/getWatchResult/{jobId}",
+                "method": "GET",
+                "parameters": [
+                  {"name": "jobId", "type": "String", "required": true}
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "POST",
+          "path": "/api/arthas/attach",
+          "controller": "ArthasController",
+          "method": "attach",
+          "description": "Attach Arthas to JVM"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/api/arthas/trace",
+          "controller": "ArthasController",
+          "method": "trace",
+          "description": "Execute trace command"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/api/arthas/stack",
+          "controller": "ArthasController",
+          "method": "stack",
+          "description": "Execute stack command"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/api/arthas/watch",
+          "controller": "ArthasController",
+          "method": "watch",
+          "description": "Execute watch command"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/api/arthas/startWatch",
+          "controller": "ArthasController",
+          "method": "startWatch",
+          "description": "Start async watch job"
+        },
+        {
+          "httpMethod": "GET",
+          "path": "/api/arthas/getWatchResult/{jobId}",
+          "controller": "ArthasController",
+          "method": "getWatchResult",
+          "description": "Get watch result"
+        }
+      ]
+    }
+  ],
+  "serviceNames": ["test1-service", "agent-server"],
+  "metadata": {
+    "arthasVersion": "3.7.2",
+    "discoveryTime": "2026-05-17 10:02:00",
+    "discoveryMethod": "Multi-Service Parallel Discovery",
+    "platform": "Windows",
+    "javaVersion": "21.0.9"
+  }
+}

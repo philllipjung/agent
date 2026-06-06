@@ -1,8 +1,11 @@
 package com.socket.agent;
 
+import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
+import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.TraceFlags;
+import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import net.bytebuddy.asm.Advice;
@@ -26,12 +29,12 @@ public class SocketTraceAdvice {
     /**
      * 메서드 진입 전에 traceparent 추출 및 Context 자동 생성
      *
-     * @return Scope (메서드 종료 시 자동 정리를 위해 반환)
+     * @return AutoCloseableScope (메서드 종료 시 Span과 Scope 자동 정리)
      */
     @Advice.OnMethodEnter(inline = false, suppress = Throwable.class)
-    public static Scope onMethodEnter(@Advice.Argument(0) Socket socket) {
+    public static AutoCloseableScope onMethodEnter(@Advice.Argument(0) Socket socket) {
         System.out.println("=================================================");
-        System.out.println("🤖 100% 자동 계측 시작");
+        System.out.println("🤖 100% 자동 계측 시작 (Span 생성 포함)");
         System.out.println("=================================================");
 
         try {
@@ -45,27 +48,35 @@ public class SocketTraceAdvice {
                 String[] parts = traceParent.split("-");
                 if (parts.length == 4 && "00".equals(parts[0])) {
                     String traceId = parts[1];
-                    String spanId = parts[2];
+                    String parentSpanId = parts[2];
                     byte flags = (byte) Integer.parseInt(parts[3], 16);
 
                     System.out.println("🔍 파싱된 Trace ID: " + traceId);
-                    System.out.println("🔍 파싱된 Span ID: " + spanId);
+                    System.out.println("🔍 파싱된 부모 Span ID: " + parentSpanId);
 
-                    // 3. SpanContext 생성
-                    SpanContext spanContext = ImmutableSpanContext.create(traceId, spanId, flags);
+                    // 3. 부모 SpanContext 생성
+                    SpanContext parentContext = ImmutableSpanContext.create(traceId, parentSpanId, flags);
 
-                    // 4. Context 생성 및 자동으로 ThreadLocal에 저장 (makeCurrent)
-                    Context extractedContext = Context.root().with(Span.wrap(spanContext));
-                    Scope scope = extractedContext.makeCurrent();
+                    // 4. 부모 Context 생성
+                    Context parentContextObj = Context.root().with(Span.wrap(parentContext));
 
-                    // 5. 현재 Trace ID 확인
-                    String currentTraceId = Span.current().getSpanContext().getTraceId();
-                    System.out.println("✅ 100% 자동으로 Context 생성 및 ThreadLocal에 저장");
-                    System.out.println("🔍 현재 Trace ID: " + currentTraceId);
+                    // 5. ✅ 새로운 Span 생성!
+                    Tracer tracer = getTracer();
+                    SpanBuilder spanBuilder = tracer.spanBuilder("SocketHandler.handle")
+                        .setParent(parentContextObj);
+
+                    Span span = spanBuilder.startSpan();
+                    Scope scope = span.makeCurrent();
+
+                    // 5. 생성된 Span 정보 출력
+                    String newSpanId = span.getSpanContext().getSpanId();
+                    System.out.println("✅ SocketHandler Span 생성!");
+                    System.out.println("🔍 새로운 Span ID: " + newSpanId);
+                    System.out.println("🔍 Trace ID: " + traceId);
                     System.out.println("=================================================");
 
-                    // Scope를 반환하여 메서드 종료 시 자동 정리
-                    return scope;
+                    // Span과 Scope를 함께 정리할 수 있는 객체 반환
+                    return new AutoCloseableScope(scope, span);
                 }
             }
 
@@ -81,13 +92,28 @@ public class SocketTraceAdvice {
     }
 
     /**
-     * 메서드 종료 시 자동으로 Scope 정리
+     * Tracer 획득 (OpenTelemetry GlobalOpenTelemetry 사용)
+     */
+    private static Tracer getTracer() {
+        try {
+            OpenTelemetry openTelemetry = io.opentelemetry.api.GlobalOpenTelemetry.get();
+            if (openTelemetry != null && openTelemetry != io.opentelemetry.api.OpenTelemetry.noop()) {
+                return openTelemetry.getTracer("socket-trace-agent", "1.0.0");
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ OpenTelemetry not available, using noop tracer: " + e.getMessage());
+        }
+        return io.opentelemetry.api.OpenTelemetry.noop().getTracer("socket-trace-agent", "1.0.0");
+    }
+
+    /**
+     * 메서드 종료 시 자동으로 Span과 Scope 정리
      */
     @Advice.OnMethodExit(inline = false, suppress = Throwable.class)
-    public static void onMethodExit(@Advice.Enter Scope scope) {
+    public static void onMethodExit(@Advice.Enter AutoCloseableScope scope) {
         if (scope != null) {
             scope.close();
-            System.out.println("✅ 자동으로 Scope 정리 완료");
+            System.out.println("✅ 자동으로 Span과 Scope 정리 완료");
             System.out.println("=================================================");
         }
     }
@@ -180,6 +206,34 @@ public class SocketTraceAdvice {
 
         static SpanContext create(String traceId, String spanId, byte flags) {
             return new ImmutableSpanContext(traceId, spanId, TraceFlags.fromByte(flags));
+        }
+    }
+
+    /**
+     * Span과 Scope를 함께 정리하는 AutoCloseable 클래스
+     */
+    public static class AutoCloseableScope implements AutoCloseable {
+        private final Scope scope;
+        private final Span span;
+
+        public AutoCloseableScope(Scope scope, Span span) {
+            this.scope = scope;
+            this.span = span;
+        }
+
+        @Override
+        public void close() {
+            try {
+                // Span 먼저 종료
+                if (span != null) {
+                    span.end();
+                }
+            } finally {
+                // 그 다음 Scope 정리
+                if (scope != null) {
+                    scope.close();
+                }
+            }
         }
     }
 }
