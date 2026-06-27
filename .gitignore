@@ -33,3 +33,5 @@ arthas-output/
 # Build
 *.jar.original
 .gradle/
+*.jar
+build/
