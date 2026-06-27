@@ -389,7 +389,10 @@
       "Bash(python generate_test_cmdb.py)",
       "Bash(bash test_cmdb.sh)",
       "Bash(find C:/Users/EUROPE/agent/catalog/src -name *.java)",
-      "Bash(docker compose:*)"
+      "Bash(docker compose:*)",
+      "Bash(find . -type d -name *async-profiler*)",
+      "Bash(./gradlew clean:*)",
+      "Bash(async-profiler/gradle/wrapper/gradle-wrapper.properties:*)"
     ]
   }
 }
