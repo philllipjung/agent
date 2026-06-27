@@ -24,7 +24,7 @@ public class SparkJobService {
         try {
             // Build spark-submit command
             List<String> command = new ArrayList<>();
-            command.add("spark-submit");
+            command.add("C:\\spark\\bin\\spark-submit.cmd");
             command.add("--class");
             command.add("com.javaagent.test.spark.job.WordCountJob");
             command.add("--master");
@@ -36,7 +36,7 @@ public class SparkJobService {
             command.add("--conf");
             command.add("spark.executor.extraJavaOptions=-Dtraceparent=" + traceparent);
 
-            command.add("../spark-test-services/spark-job/target/spark-test-job-1.0.0.jar");
+            command.add("../../spark-test-services/spark-job/target/spark-test-job-1.0.0.jar");
 
             ProcessBuilder pb = new ProcessBuilder(command);
             pb.redirectErrorStream(true);
